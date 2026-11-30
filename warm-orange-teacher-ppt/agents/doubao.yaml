@@ -1,0 +1,7 @@
+interface:
+  display_name: "暖橙教研风PPT"
+  short_description: "按暖橙深棕卡通教研讲座风格，由逐字稿生成成套演示PPT"
+  default_prompt: "使用 $warm-orange-teacher-ppt 帮我完成……"
+
+policy:
+  allow_implicit_invocation: true
