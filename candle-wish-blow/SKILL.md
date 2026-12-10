@@ -27,7 +27,7 @@ description: 16:9 大屏「关灯・许愿・吹蜡烛」生日交互页。当�
    - 当前坐标（左/中/右）：`left 46.41% / 50.26% / 54.18%`，`bottom 59.70% / 59.95% / 59.75%`
    - 火焰尺寸：`.flame{width:.88%; aspect-ratio:1/2.2}`
    - 三处必须同步：HTML 的 3 个 `.flame` inline `style`、JS 的 `FX`、JS 的 `FY`（`FY` 是"距底边百分比" = 100 − 烛芯 y%）。
-4. **图片素材**：日间 `https://aka.doubaocdn.com/s/L2qHj7u5gr`、夜间（带蛋糕）`https://aka.doubaocdn.com/s/uu4pCYsnCC`，均为 1920×1080。**原样保留**。
+4. **图片素材**：日间 `https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NGIPbB7qioSMK2xpSrXckRyVnvb`、夜间（带蛋糕）`https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OtgQbvZMdoKYagxp2AXcyrU6n8b`，均为 1920×1080，托管在平台内部存储、**不会过期**。**原样保留**（旧的 `aka.doubaocdn.com` 短链已 403 失效，不要再写回）。
 5. **音乐**：生日快乐 MIDI 音序，`MELODY` 数组是 [MIDI 音高, 拍数]，`BEAT=0.46`，Web Audio 现场合成（三角波 + 二倍频正弦泛音），无外部音频文件。关灯时 `startMusic()` 响应点击手势启动；全灭后降到 0.08 音量；「再来一次」`stopMusic()`。
 6. **交互与文案**：麦克风参数（fftSize 1024、45 帧底噪校准、低频 40–420Hz、高频 2600–7200Hz、`lo<hi+8` 滤说话）、熄灭阈值（.34/.62/1.0）、点烛节奏（900/1180/1450ms）、粒子系统、四步文案，全部以模板为准。
 7. **布局**：`.hud` 是横向条——左侧 kicker/标题/说明/愿望输入/回显，右侧风力计/提示/按钮；`#tip` 必须在 `.row` 之前（放下方会被裁掉）。只有竖屏媒体查询才退回上下居中结构。
@@ -37,7 +37,7 @@ description: 16:9 大屏「关灯・许愿・吹蜡烛」生日交互页。当�
 1. 复制 `assets/template.html` 为任务目录下的 `index.html`。
 2. 需要改文案（寿星姓名、愿望占位、结束语）时只动 HUD 里的文字与 `toWish/toBlow/done/reset` 里的字符串，别碰火焰与音频。
 3. 交付时告知用户：**必须发布成 https 或 localhost 访问，`file://` 下麦克风会被浏览器拦截**（页面会自动降级为"按住代替吹气"，画面与音乐仍正常）。
-4. 用户索要在线链接时，引导其在预览界面点「发布」按钮，不代为发布。
+4. 用户要在线链接时：按上面「发布与底图链接」用 `lark-cli apps +deploy` 发布，用 `present_files` 交付 `online_url`；不要拿 CDN 直链当网页链接交付。
 
 ## 换底图时怎么改（唯一允许重制素材的场景）
 
@@ -48,11 +48,17 @@ description: 16:9 大屏「关灯・许愿・吹蜡烛」生日交互页。当�
 3. 火焰底边取"蜡面顶端再往下 0.3%"（让火苗压住烛芯，不留黑线悬空）。
 4. 同步改 HTML inline `left/bottom`、JS `FX`、JS `FY` 三处，然后截图核对火苗是否正好长在蜡烛头上。
 
+## 发布与底图链接
+
+- **交付默认走发布**：本地复制出 `index.html` 后，用 `lark-cli apps +deploy --file-path ./index.html` 发布成 doubao-html 网页（首次记下 `app_id`，之后更新带 `--app-id`），用 `present_files` 交付 `online_url`；麦克风只有 https 页面才可用。
+- **发布前把底图换成本地相对路径**：把 `assets/media/scene_day_16x9.jpg`、`scene_night_16x9.jpg` 拷到产物目录 `assets/` 下（命名 `scene_day.jpg` / `scene_night.jpg`），模板里 `--day` / `--night` 改成 `url("assets/scene_day.jpg")` / `url("assets/scene_night.jpg")`。`+deploy` 会把这两个依赖一起打包，链接长期有效、不依赖任何图床。
+- 模板里预置的内部托管 URL 只用于「用户只要本地单文件、不做打包」的场景。
+
 ## CDN 失效时的兜底
 
 `assets/media/` 下有备份：`scene_day_16x9.jpg`（日间）、`scene_night_16x9.jpg`（夜间带蛋糕）。旧竖版素材在 `assets/media/legacy/`，已不再使用。
 
-仅当 CDN 链接失效时：把备份上传到可用 CDN，用新 URL **只替换** `template.html` 里 `--day` / `--night` 那一行，其余不动。
+若模板里的托管 URL 也失效：直接按上面「发布前把底图换成本地相对路径」改用本地相对路径，或重新上传备份取新 URL，**只替换** `--day` / `--night` 那一行，其余不动。
 
 ## 验证要点
 
@@ -66,3 +72,4 @@ description: 16:9 大屏「关灯・许愿・吹蜡烛」生日交互页。当�
 ## 变更记录
 
 - 2026-11-26：从竖版 1:1 复刻改为 16:9 大屏版。改双底图（日间空桌 / 夜间蛋糕）、重做 HUD 为横向条、火焰重新量测定位、背景音乐从远程 wav 换成生日快乐 MIDI 音序（Web Audio 合成）。
+- 2026-12-10：底图从 `aka.doubaocdn.com` 短链（已 403 失效，导致线上页面裂图）换成平台内部托管 URL；新增「发布前把底图换成本地相对路径 + `+deploy` 打包」的标准交付流程。
